@@ -65,6 +65,9 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion") // For coroutines support
     ksp("androidx.room:room-compiler:$roomVersion")
 
+    // DataStore
+    implementation(libs.androidx.datastore.preferences)
+
     // Icons to use for workouts
     implementation("androidx.compose.material:material-icons-extended:1.7.6")
 }

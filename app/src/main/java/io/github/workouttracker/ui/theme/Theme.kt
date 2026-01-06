@@ -14,8 +14,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import io.github.workouttracker.data.local.AppTheme
 
-private val DarkColorScheme = darkColorScheme(
+private val OrangeDarkColorScheme = darkColorScheme(
     primary = PrimaryDark,
     onPrimary = OnPrimaryDark,
     primaryContainer = PrimaryContainerDark,
@@ -34,7 +35,7 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = OnSurfaceDark
 )
 
-private val LightColorScheme = lightColorScheme(
+private val OrangeLightColorScheme = lightColorScheme(
     primary = PrimaryLight,
     onPrimary = OnPrimaryLight,
     primaryContainer = PrimaryContainerLight,
@@ -53,11 +54,54 @@ private val LightColorScheme = lightColorScheme(
     onSurface = OnSurfaceLight
 )
 
+private val BlueLightColorScheme = lightColorScheme(
+    primary = BluePrimaryLight,
+    onPrimary = BlueOnPrimaryLight,
+    primaryContainer = BluePrimaryContainerLight,
+    onPrimaryContainer = BlueOnPrimaryContainerLight,
+    secondary = BlueSecondaryLight,
+    background = BlueBackgroundLight,
+    surface = BlueSurfaceLight
+)
+
+private val BlueDarkColorScheme = darkColorScheme(
+    primary = BluePrimaryDark,
+    onPrimary = BlueOnPrimaryDark,
+    primaryContainer = BluePrimaryContainerDark,
+    onPrimaryContainer = BlueOnPrimaryContainerDark,
+    secondary = BlueSecondaryDark,
+    background = BlueBackgroundDark,
+    surface = BlueSurfaceDark
+)
+
+private val CyberLightColorScheme = lightColorScheme(
+    primary = CyberPrimaryLight,
+    onPrimary = CyberOnPrimaryLight,
+    primaryContainer = CyberPrimaryContainerLight,
+    onPrimaryContainer = CyberOnPrimaryContainerLight,
+    secondary = CyberSecondaryLight,
+    background = CyberBackgroundLight,
+    surface = CyberSurfaceLight
+)
+
+private val CyberDarkColorScheme = darkColorScheme(
+    primary = CyberPrimaryDark,
+    onPrimary = CyberOnPrimaryDark,
+    primaryContainer = CyberPrimaryContainerDark,
+    onPrimaryContainer = CyberOnPrimaryContainerDark,
+    secondary = CyberSecondaryDark,
+    background = CyberBackgroundDark,
+    surface = CyberSurfaceDark,
+    onBackground = CyberOnBackgroundDark,
+    onSurface = CyberOnSurfaceDark
+)
+
 @Composable
 fun WorkoutTrackerTheme(
+    appTheme: AppTheme = AppTheme.Orange,
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -65,8 +109,13 @@ fun WorkoutTrackerTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        else -> {
+            when (appTheme) {
+                AppTheme.Orange -> if (darkTheme) OrangeDarkColorScheme else OrangeLightColorScheme
+                AppTheme.Blue -> if (darkTheme) BlueDarkColorScheme else BlueLightColorScheme
+                AppTheme.Cyberpunk -> if (darkTheme) CyberDarkColorScheme else CyberLightColorScheme
+            }
+        }
     }
     
     val view = LocalView.current

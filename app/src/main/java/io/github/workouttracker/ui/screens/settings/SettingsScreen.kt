@@ -1,5 +1,6 @@
 package io.github.workouttracker.ui.screens.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,13 +15,15 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.workouttracker.data.local.AppTheme
 
 @Composable
 fun SettingsScreen(
@@ -55,14 +59,41 @@ fun SettingsScreen(
              Switch(checked = true, onCheckedChange = {})
         }
         
-        Divider()
+        HorizontalDivider()
+
+        // Theme
+        val currentTheme by viewModel.currentTheme.collectAsState()
+        SettingItem(title = "Theme", description = currentTheme.name) {
+             // Basic dropdown or row of buttons? Let's do a simple Row of radio-like buttons or just a label that opens a dialog?
+             // Simplest elegant solution: A row of colored circles or a segmented button.
+             // Given constraints and ease, let's do a simple Dialog trigger or just cycle through?
+             // Let's do a Dialog for clarity since we have 3 options.
+             var showThemeDialog by remember { mutableStateOf(false) }
+             
+             TextButton(onClick = { showThemeDialog = true }) {
+                 Text("Change")
+             }
+             
+             if (showThemeDialog) {
+                 ThemeSelectionDialog(
+                     currentTheme = currentTheme,
+                     onThemeSelected = { 
+                         viewModel.updateTheme(it)
+                         showThemeDialog = false
+                     },
+                     onDismiss = { showThemeDialog = false }
+                 )
+             }
+        }
+        
+        HorizontalDivider()
         
         // Export
         SettingItem(title = "Export Data", description = "Save detailed logs to CSV (Coming Soon)") {
             // Placeholder
         }
         
-        Divider()
+        HorizontalDivider()
         
         // Dangerous Zone
         Spacer(modifier = Modifier.height(32.dp))
@@ -100,6 +131,50 @@ fun SettingsScreen(
             }
         )
     }
+}
+
+@Composable
+fun ThemeSelectionDialog(
+    currentTheme: AppTheme,
+    onThemeSelected: (AppTheme) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Select Theme") },
+        text = {
+            Column {
+                AppTheme.values().forEach { theme ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onThemeSelected(theme) }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = (theme == currentTheme),
+                            onClick = { onThemeSelected(theme) }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = when(theme) {
+                                AppTheme.Orange -> "Energetic Orange"
+                                AppTheme.Blue -> "Ocean Blue"
+                                AppTheme.Cyberpunk -> "Neon Cyberpunk"
+                            },
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 @Composable
