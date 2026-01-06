@@ -10,13 +10,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,24 +51,56 @@ fun HistoryScreen(
             Tab(
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
-                text = { Text("History") }
+                text = { Text("Analytics") }
             )
             Tab(
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
-                text = { Text("Analytics") }
+                text = { Text("History") }
             )
         }
 
         when (selectedTab) {
-            0 -> HistoryList(history)
-            1 -> AnalyticsView(analytics)
+            0 -> AnalyticsView(analytics)
+            1 -> HistoryList(
+                history = history,
+                onDeleteWorkout = { viewModel.deleteWorkout(it) }
+            )
         }
     }
 }
 
 @Composable
-fun HistoryList(history: List<WorkoutEntity>) {
+fun HistoryList(
+    history: List<WorkoutEntity>,
+    onDeleteWorkout: (WorkoutEntity) -> Unit
+) {
+    var workoutToDelete by remember { mutableStateOf<WorkoutEntity?>(null) }
+
+    if (workoutToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { workoutToDelete = null },
+            title = { Text("Delete Workout") },
+            text = { Text("Are you sure you want to delete this workout record? This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        workoutToDelete?.let { onDeleteWorkout(it) }
+                        workoutToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { workoutToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -70,7 +109,10 @@ fun HistoryList(history: List<WorkoutEntity>) {
     ) {
         // Simple grouping by date could be done here, but flat list for now
         items(history) { workout ->
-            WorkoutHistoryItem(workout)
+            WorkoutHistoryItem(
+                workout = workout,
+                onDeleteClick = { workoutToDelete = it }
+            )
         }
         
         if (history.isEmpty()) {
@@ -86,7 +128,10 @@ fun HistoryList(history: List<WorkoutEntity>) {
 }
 
 @Composable
-fun WorkoutHistoryItem(workout: WorkoutEntity) {
+fun WorkoutHistoryItem(
+    workout: WorkoutEntity,
+    onDeleteClick: (WorkoutEntity) -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
@@ -98,17 +143,28 @@ fun WorkoutHistoryItem(workout: WorkoutEntity) {
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = workout.type.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = formatHistoryTimestamp(workout.timestamp),
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = workout.type.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = formatHistoryTimestamp(workout.timestamp),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                
+                IconButton(onClick = { onDeleteClick(workout) }) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Workout",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(4.dp))
             
@@ -177,7 +233,7 @@ fun AnalyticsCard(item: AnalyticsItem) {
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Divider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             Row(
                  modifier = Modifier.fillMaxWidth(),
                  horizontalArrangement = Arrangement.SpaceBetween
