@@ -384,111 +384,7 @@ fun GoalDetailsDialog(
             }
         },
         text = {
-            if (history.isEmpty()) {
-                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                    androidx.compose.material3.CircularProgressIndicator()
-                }
-            } else {
-                if (goal.frequency == "DAILY") {
-                    // GitHub style heatmap
-                    Column {
-                        // Title handled in dialog title
-                        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(minSize = 20.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.height(300.dp)
-                        ) {
-                                 items(history) { status ->
-                                     val isToday = status.date == java.time.LocalDate.now()
-                                     val progress = (status.value / status.target).coerceAtLeast(0.0)
-                                     
-                                     // Determine color based on progress
-                                     val baseColor = MaterialTheme.colorScheme.primary
-                                     val zeroColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
-                                     
-                                     val cellColor = when {
-                                         progress <= 0.0 -> zeroColor
-                                         progress < 1.0 -> baseColor.copy(alpha = (0.3 + 0.7 * progress).toFloat())
-                                         progress >= 1.0 -> {
-                                              // For overachievement, we want a "darker hue".
-                                              // Simple way: mix with black or just use a different color if available.
-                                              // Let's replicate "darker": multiply RGB components.
-                                              if (progress >= 1.5) {
-                                                   // "Super hot" / Darker
-                                                   androidx.compose.ui.graphics.Color(
-                                                       red = baseColor.red * 0.7f,
-                                                       green = baseColor.green * 0.7f,
-                                                       blue = baseColor.blue * 0.7f,
-                                                       alpha = 1f
-                                                   )
-                                              } else {
-                                                  // Met goal
-                                                  baseColor
-                                              }
-                                         }
-                                         else -> baseColor
-                                     }
-
-                                     androidx.compose.foundation.layout.Box(
-                                         modifier = Modifier
-                                             .size(20.dp)
-                                             .background(
-                                                 color = cellColor,
-                                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
-                                             )
-                                             .then(
-                                                 if (isToday) {
-                                                     Modifier.border(
-                                                         2.dp, 
-                                                         MaterialTheme.colorScheme.tertiary, 
-                                                         androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
-                                                     )
-                                                 } else Modifier
-                                             )
-                                     )
-                                 }
-                        }
-                    }
-                } else {
-                    // List view for Weekly/Monthly
-                    LazyColumn(modifier = Modifier.height(300.dp)) {
-                        items(history) { status -> 
-                            val isCurrentPostion = status == history.last() // Simple check for now as list is chronological up to today
-                            
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = status.date.toString())
-                                    if (isCurrentPostion) {
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "(Current)",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.tertiary,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                                
-                                if (status.isMet) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = "Met", tint = MaterialTheme.colorScheme.primary)
-                                } else {
-                                    Text(
-                                        text = "${status.value.toInt()} / ${status.target.toInt()}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                }
-                            }
-                            HorizontalDivider()
-                        }
-                    }
-                }
-            }
+            GoalStatsView(history = history, frequency = goal.frequency)
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
@@ -496,4 +392,111 @@ fun GoalDetailsDialog(
             }
         }
     )
+}
+
+@Composable
+fun GoalStatsView(
+    history: List<io.github.workouttracker.ui.screens.goals.HistoryStatus>,
+    frequency: String
+) {
+    if (history.isEmpty()) {
+        androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
+    } else {
+        if (frequency == "DAILY") {
+            // GitHub style heatmap
+            Column {
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(minSize = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.height(300.dp)
+                ) {
+                         items(history) { status ->
+                             val isToday = status.date == java.time.LocalDate.now()
+                             val progress = (status.value / status.target).coerceAtLeast(0.0)
+                             
+                             // Determine color based on progress
+                             val baseColor = MaterialTheme.colorScheme.primary
+                             val zeroColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+                             
+                             val cellColor = when {
+                                 progress <= 0.0 -> zeroColor
+                                 progress < 1.0 -> baseColor.copy(alpha = (0.3 + 0.7 * progress).toFloat())
+                                 progress >= 1.0 -> {
+                                      if (progress >= 1.5) {
+                                           // "Super hot" / Darker
+                                           androidx.compose.ui.graphics.Color(
+                                               red = baseColor.red * 0.7f,
+                                               green = baseColor.green * 0.7f,
+                                               blue = baseColor.blue * 0.7f,
+                                               alpha = 1f
+                                           )
+                                      } else {
+                                          baseColor
+                                      }
+                                 }
+                                 else -> baseColor
+                             }
+
+                             androidx.compose.foundation.layout.Box(
+                                 modifier = Modifier
+                                     .size(20.dp)
+                                     .background(
+                                         color = cellColor,
+                                         shape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
+                                     )
+                                     .then(
+                                         if (isToday) {
+                                             Modifier.border(
+                                                 2.dp, 
+                                                 MaterialTheme.colorScheme.tertiary, 
+                                                 androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
+                                             )
+                                         } else Modifier
+                                     )
+                             )
+                         }
+                }
+            }
+        } else {
+            // List view for Weekly/Monthly
+            LazyColumn(modifier = Modifier.height(300.dp)) {
+                items(history) { status -> 
+                    val isCurrentPostion = status == history.last() // Simple check
+                    
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = status.date.toString())
+                            if (isCurrentPostion) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "(Current)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        
+                        if (status.isMet) {
+                            Icon(Icons.Default.CheckCircle, contentDescription = "Met", tint = MaterialTheme.colorScheme.primary)
+                        } else {
+                            Text(
+                                text = "${status.value.toInt()} / ${status.target.toInt()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
 }
