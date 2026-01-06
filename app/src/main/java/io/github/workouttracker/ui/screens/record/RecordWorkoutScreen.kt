@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.DirectionsBike
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -93,7 +96,9 @@ fun getIconForType(type: WorkoutType): ImageVector {
     return when (type) {
         WorkoutType.RUNNING -> Icons.Default.DirectionsRun
         WorkoutType.BIKING -> Icons.Default.DirectionsBike
-        else -> Icons.Default.FitnessCenter // Pushups, Pullups, Squats
+        WorkoutType.PUSHUPS -> io.github.workouttracker.ui.theme.CustomIcons.Pushups
+        WorkoutType.PULLUPS -> io.github.workouttracker.ui.theme.CustomIcons.Pullups
+        WorkoutType.SQUATS -> io.github.workouttracker.ui.theme.CustomIcons.Squats
     }
 }
 
