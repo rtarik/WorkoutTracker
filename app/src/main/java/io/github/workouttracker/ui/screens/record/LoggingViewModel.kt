@@ -11,11 +11,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.workouttracker.MyWorkoutApp
 import io.github.workouttracker.data.local.WorkoutEntity
 import io.github.workouttracker.data.local.WorkoutType
+import io.github.workouttracker.data.repository.UserPreferencesRepository
 import io.github.workouttracker.data.repository.WorkoutRepository
 import kotlinx.coroutines.launch
 
 class LoggingViewModel(
-    private val repository: WorkoutRepository
+    private val repository: WorkoutRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     var repsInput by mutableStateOf("")
@@ -47,12 +49,39 @@ class LoggingViewModel(
             onSaved()
         }
     }
+    
+    fun loadDefaults(type: WorkoutType) {
+        viewModelScope.launch {
+            when(type) {
+                WorkoutType.PUSHUPS -> {
+                     userPreferencesRepository.defaultPushupsReps.collect { repsInput = it } 
+                }
+                WorkoutType.PULLUPS -> {
+                     userPreferencesRepository.defaultPullupsReps.collect { repsInput = it }
+                }
+                WorkoutType.SQUATS -> {
+                     userPreferencesRepository.defaultSquatsReps.collect { repsInput = it }
+                }
+                WorkoutType.RUNNING -> {
+                     launch { userPreferencesRepository.defaultRunningDistance.collect { distanceInput = it } }
+                     launch { userPreferencesRepository.defaultRunningDuration.collect { durationOnput = it } }
+                }
+                WorkoutType.BIKING -> {
+                     launch { userPreferencesRepository.defaultBikingDistance.collect { distanceInput = it } }
+                     launch { userPreferencesRepository.defaultBikingDuration.collect { durationOnput = it } }
+                }
+            }
+        }
+    }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MyWorkoutApp)
-                LoggingViewModel(application.container.workoutRepository)
+                LoggingViewModel(
+                    application.container.workoutRepository,
+                    application.container.userPreferencesRepository
+                )
             }
         }
     }

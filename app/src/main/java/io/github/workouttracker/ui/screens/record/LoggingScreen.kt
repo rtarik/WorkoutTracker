@@ -58,6 +58,12 @@ fun LoggingScreen(
         if (variations.isNotEmpty() && viewModel.selectedVariation.isEmpty()) {
             viewModel.selectedVariation = variations.first()
         }
+        
+        // Load default values (only if inputs are empty, to check freshness?)
+        // Actually, just load it once on entry.
+        if (viewModel.repsInput.isEmpty() && viewModel.distanceInput.isEmpty()) {
+             viewModel.loadDefaults(type)
+        }
     }
 
     Scaffold(

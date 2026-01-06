@@ -24,9 +24,32 @@ class SettingsViewModel(
         initialValue = AppTheme.Orange
     )
 
+    // Defaults
+    val defaultPushups = userPreferencesRepository.defaultPushupsReps.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "20")
+    val defaultPullups = userPreferencesRepository.defaultPullupsReps.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "5")
+    val defaultSquats = userPreferencesRepository.defaultSquatsReps.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "15")
+    
+    val defaultRunningDistance = userPreferencesRepository.defaultRunningDistance.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "6.0")
+    val defaultRunningDuration = userPreferencesRepository.defaultRunningDuration.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "30")
+    
+    val defaultBikingDistance = userPreferencesRepository.defaultBikingDistance.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "22.0")
+    val defaultBikingDuration = userPreferencesRepository.defaultBikingDuration.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "80")
+
     fun updateTheme(theme: AppTheme) {
         viewModelScope.launch {
             userPreferencesRepository.saveTheme(theme)
+        }
+    }
+    
+    fun updateDefaultStrength(type: String, reps: String) {
+        viewModelScope.launch {
+            userPreferencesRepository.saveDefaultStrength(type, reps)
+        }
+    }
+    
+    fun updateDefaultCardio(type: String, distance: String, duration: String) {
+        viewModelScope.launch {
+            userPreferencesRepository.saveDefaultCardio(type, distance, duration)
         }
     }
 
