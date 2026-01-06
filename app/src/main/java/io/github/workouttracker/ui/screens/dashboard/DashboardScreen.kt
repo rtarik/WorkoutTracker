@@ -66,7 +66,7 @@ fun DashboardScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Default.FitnessCenter, // Or app logo
+                imageVector = io.github.workouttracker.ui.theme.CustomIcons.Barbell, // Updated to match launcher
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(32.dp)

@@ -169,6 +169,46 @@ object CustomIcons {
                  lineTo(9f, 19f)
                  lineTo(9f, 14f)
                  close()
+                close()
+            }
+        }.build()
+
+    val Barbell: ImageVector
+        get() = ImageVector.Builder(
+            name = "Barbell",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black),
+                pathFillType = PathFillType.NonZero
+            ) {
+                 // Horizontal Barbell Path (Merged Contour)
+                 // Start Top-Left Outer
+                 moveTo(2f, 8f)
+                 horizontalLineToRelative(3f)
+                 verticalLineTo(7f) // Up to top of inner
+                 horizontalLineToRelative(2f)
+                 verticalLineToRelative(4f) // Down to top of bar (y=11)
+                 horizontalLineToRelative(10f)
+                 verticalLineTo(7f) // Up to top of right inner
+                 horizontalLineToRelative(2f)
+                 verticalLineToRelative(1f) // Down to top of right outer
+                 horizontalLineToRelative(3f)
+                 verticalLineToRelative(8f) 
+                 horizontalLineToRelative(-3f)
+                 verticalLineToRelative(1f) // Down to bottom of right inner
+                 horizontalLineToRelative(-2f)
+                 verticalLineToRelative(-4f) // Up to bottom of bar (y=13)
+                 horizontalLineTo(7f)
+                 verticalLineToRelative(4f) // Down to bottom of left inner
+                 horizontalLineTo(5f)
+                 verticalLineToRelative(-1f) // Up to bottom of left outer
+                 horizontalLineTo(2f)
+                 verticalLineTo(8f)
+                 close()
             }
         }.build()
 }
